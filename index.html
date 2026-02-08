@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tbilissi — Vols & Trajets</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #fafafa;
+            --surface: #ffffff;
+            --surface-secondary: #f5f5f7;
+            --text-primary: #1d1d1f;
+            --text-secondary: #6e6e73;
+            --text-tertiary: #86868b;
+            --accent: #0071e3;
+            --green: #34c759;
+            --orange: #ff9500;
+            --red: #ff3b30;
+            --purple: #af52de;
+            --teal: #5ac8fa;
+            --border: rgba(0,0,0,0.06);
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.06);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-xs: 6px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* HERO */
+        .hero { text-align: center; padding: 80px 24px 48px; max-width: 680px; margin: 0 auto; }
+        .hero-flag { font-size: 48px; margin-bottom: 16px; }
+        .hero h1 { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 12px; }
+        .hero p { font-size: 17px; color: var(--text-secondary); max-width: 480px; margin: 0 auto; line-height: 1.6; }
+        .hero .date-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--surface); border: 1px solid var(--border);
+            padding: 8px 16px; border-radius: 100px;
+            font-size: 14px; font-weight: 500; color: var(--text-secondary);
+            margin-top: 20px; box-shadow: var(--shadow-sm);
+        }
+
+        /* DEPARTURE PICKER */
+        .departure-section { max-width: 640px; margin: 0 auto 48px; padding: 0 24px; }
+        .departure-section h2 {
+            font-size: 15px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.04em; color: var(--text-tertiary); margin-bottom: 16px; text-align: center;
+        }
+        .departure-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        @media (min-width: 560px) { .departure-grid { grid-template-columns: repeat(4, 1fr); } }
+
+        .departure-btn {
+            background: var(--surface); border: 2px solid var(--border);
+            border-radius: var(--radius-sm); padding: 16px 12px;
+            cursor: pointer; transition: all 0.2s ease; text-align: center; box-shadow: var(--shadow-sm);
+        }
+        .departure-btn:hover { border-color: var(--accent); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+        .departure-btn.active { border-color: var(--accent); background: rgba(0,113,227,0.04); box-shadow: 0 0 0 1px var(--accent), var(--shadow-md); }
+        .departure-btn .city { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+        .departure-btn .region { font-size: 12px; color: var(--text-tertiary); }
+
+        /* RESULTS */
+        .results { max-width: 820px; margin: 0 auto; padding: 0 24px 80px; }
+        .results-header { margin-bottom: 24px; }
+        .results-header h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+        .results-header p { color: var(--text-secondary); font-size: 15px; margin-top: 6px; }
+
+        /* MODE TOGGLE */
+        .mode-toggle {
+            display: flex; gap: 4px; background: var(--surface-secondary);
+            border-radius: 10px; padding: 3px; margin-bottom: 28px;
+            width: fit-content;
+        }
+        .mode-btn {
+            font-size: 13px; font-weight: 500; padding: 8px 20px;
+            border-radius: 8px; border: none; cursor: pointer;
+            background: transparent; color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+        .mode-btn.active { background: var(--surface); color: var(--text-primary); box-shadow: var(--shadow-sm); font-weight: 600; }
+
+        /* OPTION CARD */
+        .option-card {
+            background: var(--surface); border-radius: var(--radius);
+            box-shadow: var(--shadow-md); margin-bottom: 20px;
+            overflow: hidden; border: 1px solid var(--border);
+            transition: box-shadow 0.2s ease;
+            animation: fadeUp 0.4s ease both;
+        }
+        .option-card:nth-child(1) { animation-delay: 0.05s; }
+        .option-card:nth-child(2) { animation-delay: 0.1s; }
+        .option-card:nth-child(3) { animation-delay: 0.15s; }
+        .option-card:nth-child(4) { animation-delay: 0.2s; }
+        .option-card:nth-child(5) { animation-delay: 0.25s; }
+        .option-card:hover { box-shadow: var(--shadow-lg); }
+
+        .option-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 24px 24px 0; }
+        .option-title { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+        .option-price { font-size: 28px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+        .option-price .price-label { font-size: 12px; font-weight: 500; color: var(--text-tertiary); display: block; text-align: right; }
+        .option-subtitle { font-size: 13px; color: var(--text-tertiary); padding: 4px 24px 0; }
+
+        /* TIMELINE */
+        .timeline-section { padding: 20px 24px; }
+        .timeline-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-tertiary); margin-bottom: 12px; }
+        .timeline {
+            display: flex; align-items: stretch; gap: 0; margin-bottom: 8px;
+            border-radius: var(--radius-xs); overflow: hidden; height: 36px; background: var(--surface-secondary);
+        }
+        .timeline-seg {
+            display: flex; align-items: center; justify-content: center;
+            font-size: 10px; font-weight: 600; color: white;
+            padding: 0 6px; min-width: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .timeline-seg.ground { background: var(--text-tertiary); }
+        .timeline-seg.flight { background: var(--accent); }
+        .timeline-seg.layover { background: var(--orange); color: var(--text-primary); }
+        .timeline-seg.welcome { background: var(--green); }
+        .timeline-seg.shuttle { background: var(--purple); }
+
+        .timeline-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+        .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-tertiary); }
+        .legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+        .legend-dot.ground { background: var(--text-tertiary); }
+        .legend-dot.flight { background: var(--accent); }
+        .legend-dot.layover { background: var(--orange); }
+        .legend-dot.welcome { background: var(--green); }
+        .legend-dot.shuttle { background: var(--purple); }
+
+        /* DETAILS GRID */
+        .details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--border); }
+        .detail-cell { background: var(--surface); padding: 14px 20px; }
+        .detail-cell .label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-tertiary); margin-bottom: 4px; }
+        .detail-cell .value { font-size: 15px; font-weight: 600; }
+        .detail-cell .sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+        /* SEGMENTS */
+        .segments { padding: 16px 24px; }
+        .segment-row { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; }
+        .segment-row + .segment-row { border-top: 1px solid var(--border); }
+        .segment-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; flex-shrink: 0; margin-top: 2px;
+        }
+        .segment-icon.train { background: rgba(134,134,139,0.12); }
+        .segment-icon.shuttle-icon { background: rgba(175,82,222,0.12); }
+        .segment-icon.plane { background: rgba(0,122,255,0.12); }
+        .segment-icon.car { background: rgba(52,199,89,0.12); }
+        .segment-icon.layover-icon { background: rgba(255,149,0,0.12); }
+        .segment-info { flex: 1; min-width: 0; }
+        .segment-info .seg-title { font-size: 14px; font-weight: 500; }
+        .segment-info .seg-detail { font-size: 12px; color: var(--text-tertiary); }
+        .segment-info .seg-tip { font-size: 11px; color: var(--orange); font-style: italic; margin-top: 2px; }
+        .segment-time { font-size: 13px; font-weight: 600; color: var(--text-secondary); white-space: nowrap; padding-top: 2px; }
+
+        /* PROS / CONS */
+        .proscons { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); }
+        .pros, .cons { background: var(--surface); padding: 16px 20px; }
+        .pros h4, .cons h4 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+        .pros h4 { color: var(--green); }
+        .cons h4 { color: var(--red); }
+        .pros li, .cons li {
+            font-size: 13px; color: var(--text-secondary); list-style: none;
+            padding: 3px 0 3px 16px; position: relative; line-height: 1.4;
+        }
+        .pros li::before { content: "+"; position: absolute; left: 0; color: var(--green); font-weight: 700; }
+        .cons li::before { content: "\2212"; position: absolute; left: 0; color: var(--red); font-weight: 700; }
+
+        /* SPECIAL BADGE */
+        .special-badge {
+            display: flex; align-items: center; gap: 8px;
+            background: rgba(52,199,89,0.08); border: 1px solid rgba(52,199,89,0.2);
+            border-radius: var(--radius-xs); padding: 10px 14px;
+            margin: 16px 24px 0; font-size: 13px; color: var(--text-primary); line-height: 1.4;
+        }
+        .special-badge .badge-icon { font-size: 20px; flex-shrink: 0; }
+
+
+        /* RECOMMENDED CARD */
+        .option-card.recommended { border-left: 4px solid var(--green); }
+        .recommended-banner {
+            display: flex; align-items: center; gap: 6px;
+            background: rgba(52,199,89,0.08); padding: 8px 24px;
+            font-size: 12px; font-weight: 600; color: var(--green);
+            letter-spacing: 0.02em;
+        }
+
+        /* SUMMARY LINE */
+        .option-summary {
+            font-size: 13px; color: var(--text-secondary); padding: 2px 24px 0;
+            font-weight: 500;
+        }
+
+        /* SEGMENT SECTION HEADER */
+        .segment-section-label {
+            font-size: 11px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.06em; color: var(--text-tertiary);
+            padding: 14px 24px 0; margin-bottom: -8px;
+        }
+        .segment-section-label:not(:first-of-type) {
+            border-top: 1px solid var(--border); margin-top: 4px; padding-top: 14px;
+        }
+
+        /* COMPLEXITY LABEL */
+        .complexity-label {
+            font-size: 13px; font-weight: 600; letter-spacing: 0.01em;
+        }
+        .complexity-label.low { color: var(--green); }
+        .complexity-label.med { color: var(--orange); }
+        .complexity-label.high { color: var(--red); }
+
+        /* ====== FREE MODE ====== */
+        .free-mode-container { animation: fadeUp 0.4s ease both; }
+
+        .free-warning {
+            display: flex; align-items: flex-start; gap: 10px;
+            background: rgba(255,149,0,0.08); border: 1px solid rgba(255,149,0,0.2);
+            border-radius: var(--radius-xs); padding: 14px 16px;
+            margin-bottom: 24px; font-size: 13px; color: var(--text-primary); line-height: 1.5;
+        }
+        .free-warning .warn-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+        .free-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 640px) { .free-columns { grid-template-columns: 1fr; } }
+
+        .free-column h3 {
+            font-size: 13px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.05em; color: var(--text-tertiary); margin-bottom: 12px;
+        }
+
+        .free-leg {
+            background: var(--surface); border: 2px solid var(--border);
+            border-radius: var(--radius-sm); padding: 14px 16px;
+            margin-bottom: 10px; cursor: pointer; transition: all 0.2s ease;
+        }
+        .free-leg:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+        .free-leg.selected { border-color: var(--accent); background: rgba(0,113,227,0.03); box-shadow: 0 0 0 1px var(--accent); }
+
+        .free-leg .leg-route { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+        .free-leg .leg-date { font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+        .free-leg .leg-detail { font-size: 12px; color: var(--text-tertiary); line-height: 1.4; }
+        .free-leg .leg-tip { font-size: 11px; color: var(--orange); font-style: italic; margin-top: 4px; }
+        .free-leg .leg-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+        .free-leg .leg-tag {
+            font-size: 10px; font-weight: 600; padding: 3px 8px;
+            border-radius: 100px; background: var(--surface-secondary); color: var(--text-secondary);
+        }
+        .free-leg .leg-tag.direct { background: rgba(52,199,89,0.1); color: var(--green); }
+        .free-leg .leg-tag.night { background: rgba(175,82,222,0.1); color: var(--purple); }
+        .free-leg .leg-tag.kut { background: rgba(255,149,0,0.1); color: var(--orange); }
+
+        .free-summary {
+            margin-top: 28px; background: var(--surface);
+            border-radius: var(--radius); box-shadow: var(--shadow-md);
+            border: 2px solid var(--accent); padding: 24px;
+            animation: fadeUp 0.3s ease both;
+        }
+        .free-summary h3 { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+        .free-summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 500px) { .free-summary-grid { grid-template-columns: 1fr; } }
+        .free-summary-leg { background: var(--surface-secondary); border-radius: var(--radius-xs); padding: 14px; }
+        .free-summary-leg .fsl-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-tertiary); margin-bottom: 6px; }
+        .free-summary-leg .fsl-route { font-size: 14px; font-weight: 600; }
+        .free-summary-leg .fsl-date { font-size: 12px; color: var(--accent); font-weight: 500; }
+        .free-summary-leg .fsl-info { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+
+        .free-summary-note {
+            margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
+            font-size: 13px; color: var(--text-secondary); line-height: 1.5;
+        }
+
+        /* FOOTER */
+        .footer {
+            text-align: center; padding: 40px 24px; color: var(--text-tertiary);
+            font-size: 13px; border-top: 1px solid var(--border); max-width: 640px; margin: 0 auto;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 30px; }
+            .option-header { flex-direction: column; gap: 8px; }
+            .option-price { text-align: left; }
+            .option-price .price-label { text-align: left; }
+            .proscons { grid-template-columns: 1fr; }
+            .details-grid { grid-template-columns: 1fr 1fr; }
+            /* Mobile typography bump */
+            body { font-size: 13px; }
+            .detail-cell .value { font-size: 14px; }
+            .detail-cell .label { font-size: 12px; }
+            .segment-info .seg-title { font-size: 14px; }
+            .segment-info .seg-detail { font-size: 13px; }
+            .pros li, .cons li { font-size: 13px; line-height: 1.5; }
+            .departure-btn { min-height: 44px; padding: 16px 12px; }
+            .mode-btn { min-height: 44px; font-size: 14px; padding: 10px 22px; }
+            .free-leg { min-height: 44px; }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <div class="hero-flag">&#x1F1EC;&#x1F1EA;</div>
+    <h1>On se retrouve<br>à Tbilissi</h1>
+    <p>Toutes les options de vol pour rejoindre la Géorgie, en un coup d'oeil. Choisis ton point de départ.</p>
+    <div class="date-badge">
+        <span>&#x1F48D;</span>
+        Mariage le 18 avril
+    </div>
+</div>
+
+<div class="departure-section">
+    <h2>Je pars de&hellip;</h2>
+    <div class="departure-grid">
+        <button class="departure-btn" data-city="metz" onclick="selectCity('metz')">
+            <div class="city">Metz</div>
+            <div class="region">Lorraine</div>
+        </button>
+        <button class="departure-btn" data-city="grenoble" onclick="selectCity('grenoble')">
+            <div class="city">Grenoble</div>
+            <div class="region">Isère</div>
+        </button>
+        <button class="departure-btn" data-city="boisdarcy" onclick="selectCity('boisdarcy')">
+            <div class="city">Bois-d'Arcy</div>
+            <div class="region">Yvelines</div>
+        </button>
+        <button class="departure-btn" data-city="paris" onclick="selectCity('paris')">
+            <div class="city">Paris</div>
+            <div class="region">Île-de-France</div>
+        </button>
+    </div>
+</div>
+
+<div class="results hidden" id="results">
+    <div class="results-header">
+        <h2 id="results-title"></h2>
+        <p id="results-subtitle"></p>
+    </div>
+    <div class="mode-toggle">
+        <button class="mode-btn active" onclick="setMode('packages')">Packages</button>
+        <button class="mode-btn" onclick="setMode('libre')">Mode libre</button>
+    </div>
+    <div id="packages-container"></div>
+    <div id="libre-container" class="hidden"></div>
+</div>
+
+<div class="footer">
+    Prix indicatifs constatés en février 2026 &middot; Sous réserve de disponibilité<br>
+    <span style="font-size:11px; margin-top:4px; display:inline-block;">Astuce décalage horaire : la Géorgie a 2h d'avance sur la France. Votre horloge biologique encaisse donc moins que l'heure affichée.</span>
+</div>
+
+<script>
+// =============================================
+// DATA
+// =============================================
+const flightData = {
+    // =========================================
+    // PARIS
+    // =========================================
+    paris: {
+        title: "Options depuis Paris",
+        subtitle: "Vol direct ou avec escale — plusieurs aéroports disponibles.",
+        options: [
+            {
+                id: "paris-bva-kut",
+                title: "Paris Beauvais \u2192 Kouta\u00efssi",
+                subtitle: "Wizz Air \u00b7 Vol direct \u00b7 15\u201324 avril",
+                priceFlight: 152, priceTotal: 152, priceLabel: "vol A/R",
+                dates: "15 avr. \u2192 24 avr.", tripDuration: "10 jours",
+                segments: [
+                    { icon: "plane", title: "BVA \u2192 KUT", detail: "Wizz Air \u00b7 18h45\u201301h15+1 \u00b7 Direct", time: "4h30" },
+                    { icon: "layover-icon", title: "Nuit \u00e0 Kouta\u00efssi", detail: "H\u00f4tel sur place \u2014 accueil par les mari\u00e9s !", time: "1 nuit" },
+                    { icon: "car", title: "Kouta\u00efssi \u2192 Tbilissi", detail: "Route avec les mari\u00e9s, visite de Kouta\u00efssi avant", time: "~3h" },
+                ],
+                retour: [
+                    { icon: "car", title: "Tbilissi \u2192 Kouta\u00efssi", detail: "Trajet en voiture", time: "~3h" },
+                    { icon: "plane", title: "KUT \u2192 BVA", detail: "Wizz Air \u00b7 15h05\u201318h10 \u00b7 Direct", time: "5h05" },
+                ],
+                timeline: [
+                    { label: "Vol", pct: 45, cls: "flight" },
+                    { label: "Nuit KUT", pct: 25, cls: "welcome" },
+                    { label: "Route", pct: 30, cls: "ground" },
+                ],
+                details: { flyTime: "4h30", totalTime: "~20h (J+1)", stops: "0 (direct)", complexity: 2, airports: "BVA \u2192 KUT", co2: "197 kg" },
+                special: "Nini & le Arnaud vous accueillent \u00e0 Kouta\u00efssi ! Nuit sur place, puis visite de la ville et route ensemble vers Tbilissi le lendemain.",
+                pros: [
+                    "Le moins cher de toutes les options (152 \u20ac)",
+                    "Vol direct, pas d'escale",
+                    "Accueil personnel \u00e0 l'arriv\u00e9e",
+                    "Visite de Kouta\u00efssi en bonus",
+                ],
+                cons: [
+                    "Arriv\u00e9e \u00e0 01h15 locale, soit ~23h15 pour votre corps \u2014 une soir\u00e9e, en somme",
+                    "Beauvais est excentr\u00e9 (~1h30 de Paris)",
+                    "Kouta\u00efssi est \u00e0 3h de route de Tbilissi",
+                    "Retour le 24/04 seulement",
+                ],
+            },
+            {
+                id: "paris-ory-tbs-direct",
+                recommended: true,
+                title: "Paris Orly \u2192 Tbilissi (direct)",
+                subtitle: "Transavia \u00b7 Vol direct \u00b7 11\u201322 avril",
+                priceFlight: 274, priceTotal: 274, priceLabel: "vol A/R",
+                dates: "11 avr. \u2192 22 avr.", tripDuration: "12 jours",
+                segments: [
+                    { icon: "plane", title: "ORY \u2192 TBS", detail: "Transavia \u00b7 07h45\u201314h35 \u00b7 Direct", time: "4h50" },
+                ],
+                retour: [
+                    { icon: "plane", title: "TBS \u2192 ORY", detail: "Transavia \u00b7 18h45\u201322h00 \u00b7 Direct", time: "5h15" },
+                ],
+                timeline: [{ label: "Vol direct", pct: 100, cls: "flight" }],
+                details: { flyTime: "4h50", totalTime: "4h50", stops: "0 (direct)", complexity: 1, airports: "ORY \u2192 TBS", co2: "255 kg" },
+                pros: [
+                    "Vol direct \u2014 le plus simple",
+                    "Horaires confortables (matin \u2192 apr\u00e8s-midi)",
+                    "Arriv\u00e9e directement \u00e0 Tbilissi",
+                    "Orly est facile d'acc\u00e8s",
+                ],
+                cons: [
+                    "Plus cher (274 \u20ac)",
+                    "D\u00e9part le 11, une semaine avant le mariage",
+                    "Retour le 22 uniquement",
+                ],
+            },
+            {
+                id: "paris-ory-tbs-istanbul",
+                title: "Paris Orly \u2192 Tbilissi (via Istanbul)",
+                subtitle: "Pegasus + Transavia \u00b7 15\u201322 avril",
+                priceFlight: 256, priceTotal: 256, priceLabel: "vol A/R",
+                dates: "15 avr. \u2192 22 avr.", tripDuration: "8 jours",
+                segments: [
+                    { icon: "plane", title: "ORY \u2192 Istanbul (SAW)", detail: "Pegasus \u00b7 07h30\u201321h45", time: "~4h" },
+                    { icon: "layover-icon", title: "Escale Istanbul", detail: "A\u00e9roport Sabiha G\u00f6k\u00e7en", time: "3h10", tip: "Le temps de go\u00fbter un kebab et un \u00e7ay turc dans le terminal \u2014 d\u00e9paysement garanti" },
+                    { icon: "plane", title: "SAW \u2192 TBS", detail: "Pegasus \u00b7 00h55\u201304h05+1", time: "~2h10" },
+                ],
+                retour: [
+                    { icon: "plane", title: "TBS \u2192 ORY", detail: "Transavia \u00b7 18h45\u201322h00 \u00b7 Direct", time: "5h15" },
+                ],
+                timeline: [
+                    { label: "Vol 1", pct: 35, cls: "flight" },
+                    { label: "Istanbul", pct: 25, cls: "layover" },
+                    { label: "Vol 2", pct: 20, cls: "flight" },
+                ],
+                details: { flyTime: "~6h10", totalTime: "~20h30", stops: "1 (Istanbul)", complexity: 2, airports: "ORY \u2192 SAW \u2192 TBS", co2: "293 kg" },
+                pros: [
+                    "Dates id\u00e9ales (15\u201322 avril)",
+                    "Retour direct avec Transavia",
+                    "Moins cher que le vol direct (256 \u20ac)",
+                    "Escale \u00e0 Istanbul \u2014 un avant-go\u00fbt d'Orient",
+                ],
+                cons: [
+                    "Arriv\u00e9e \u00e0 04h05 locale, soit ~2h du matin heure fran\u00e7aise \u2014 g\u00e9rable",
+                    "Vol de nuit sur le 2e tron\u00e7on",
+                ],
+            },
+            {
+                id: "paris-cdg-tbs-ankara",
+                title: "Paris CDG \u2192 Tbilissi (via Ankara/Istanbul)",
+                subtitle: "Turkish Airlines \u00b7 13\u201320 avril",
+                priceFlight: 297, priceTotal: 297, priceLabel: "vol A/R",
+                dates: "13 avr. \u2192 20 avr.", tripDuration: "8 jours",
+                segments: [
+                    { icon: "plane", title: "CDG \u2192 Ankara (ESB)", detail: "Turkish Airlines \u00b7 17h40\u201322h25", time: "~3h45" },
+                    { icon: "layover-icon", title: "Escale Ankara", detail: "A\u00e9roport Esenboga", time: "1h40" },
+                    { icon: "plane", title: "ESB \u2192 TBS", detail: "Turkish Airlines \u00b7 00h05\u201302h45+1", time: "~1h40" },
+                ],
+                retour: [
+                    { icon: "plane", title: "TBS \u2192 Istanbul (SAW)", detail: "04h55 \u2192 \u2026", time: "~2h30" },
+                    { icon: "layover-icon", title: "Escale Istanbul", detail: "Sabiha G\u00f6k\u00e7en \u00b7 longue escale", time: "7h", tip: "7h d'escale = le temps de sortir d\u00e9couvrir Kad\u0131k\u00f6y, quartier vivant c\u00f4t\u00e9 asiatique, \u00e0 ~30 min de l'a\u00e9roport" },
+                    { icon: "plane", title: "SAW \u2192 CDG", detail: "13h30\u201316h25", time: "~3h55" },
+                ],
+                timeline: [
+                    { label: "Vol 1", pct: 30, cls: "flight" },
+                    { label: "Ankara", pct: 12, cls: "layover" },
+                    { label: "Vol 2", pct: 13, cls: "flight" },
+                ],
+                details: { flyTime: "~5h25", totalTime: "~9h05", stops: "1 (Ankara)", complexity: 2, airports: "CDG \u2192 ESB \u2192 TBS", co2: "297 kg" },
+                pros: [
+                    "Turkish Airlines \u2014 bonne compagnie",
+                    "Escale courte \u00e0 l'aller (1h40)",
+                    "CDG bien desservi",
+                    "Au retour, 7h \u00e0 Istanbul = mini-escapade possible",
+                ],
+                cons: [
+                    "Le plus cher (297 \u20ac)",
+                    "Arriv\u00e9e \u00e0 02h45 locale, soit ~0h45 heure bio \u2014 tout juste minuit pour votre corps",
+                    "Retour le 20/04 (un peu t\u00f4t)",
+                ],
+            },
+        ],
+        freeMode: {
+            outbounds: [
+                { id: "p-out-1", route: "BVA \u2192 Kouta\u00efssi", date: "mer. 15 avril", detail: "Wizz Air \u00b7 18h45\u201301h15+1 \u00b7 Direct", flyTime: "4h30", tags: ["direct", "kut"], note: "Arriv\u00e9e KUT \u2014 accueil par les mari\u00e9s, nuit + visite le lendemain", arrival: "01h15 locale (23h15 bio)" },
+                { id: "p-out-2", route: "ORY \u2192 Tbilissi", date: "sam. 11 avril", detail: "Transavia \u00b7 07h45\u201314h35 \u00b7 Direct", flyTime: "4h50", tags: ["direct"], arrival: "14h35" },
+                { id: "p-out-3", route: "ORY \u2192 Tbilissi via Istanbul", date: "mar. 15 avril", detail: "Pegasus \u00b7 07h30\u2192SAW\u219204h05+1 \u00b7 Escale 3h10", flyTime: "~6h10", tags: ["night"], tip: "Escale SAW : kebab & \u00e7ay turc dans le terminal", arrival: "04h05 locale (02h05 bio)" },
+                { id: "p-out-4", route: "CDG \u2192 Tbilissi via Ankara", date: "lun. 13 avril", detail: "Turkish \u00b7 17h40\u2192ESB\u219202h45+1 \u00b7 Escale 1h40", flyTime: "~5h25", tags: ["night"], arrival: "02h45 locale (00h45 bio)" },
+            ],
+            returns: [
+                { id: "p-ret-1", route: "Kouta\u00efssi \u2192 BVA", date: "ven. 24 avril", detail: "Wizz Air \u00b7 15h05\u201318h10 \u00b7 Direct", flyTime: "5h05", tags: ["direct", "kut"], note: "Implique un retour Tbilissi\u2192KUT (~3h route) la veille" },
+                { id: "p-ret-2", route: "Tbilissi \u2192 ORY", date: "mer. 22 avril", detail: "Transavia \u00b7 18h45\u201322h00 \u00b7 Direct", flyTime: "5h15", tags: ["direct"] },
+                { id: "p-ret-3", route: "Tbilissi \u2192 CDG via Istanbul", date: "lun. 20 avril", detail: "Turkish \u00b7 04h55\u2192SAW (7h escale)\u219216h25", flyTime: "~6h25", tags: [], tip: "7h \u00e0 Istanbul = sortie possible vers Kad\u0131k\u00f6y" },
+            ],
+        },
+    },
+
+    // =========================================
+    // METZ
+    // =========================================
+    metz: {
+        title: "Options depuis Metz",
+        subtitle: "Train vers Paris ou Luxembourg, puis vol vers la G\u00e9orgie.",
+        options: [
+            {
+                id: "metz-paris-bva-kut",
+                title: "Metz \u2192 Paris \u2192 Beauvais \u2192 Kouta\u00efssi",
+                subtitle: "TGV + Navette + Wizz Air \u00b7 15\u201324 avril",
+                priceFlight: 152, priceTrain: 30, priceShuttle: 18, priceTotal: 200, priceLabel: "total estim\u00e9 A/R",
+                dates: "15 avr. \u2192 24 avr.", tripDuration: "10 jours",
+                segments: [
+                    { icon: "train", title: "Metz \u2192 Paris Gare de l'Est", detail: "TGV INOUI \u00b7 Direct", time: "1h25" },
+                    { icon: "shuttle-icon", title: "Paris \u2192 Beauvais (BVA)", detail: "Navette A\u00e9robus depuis Porte Maillot", time: "1h30" },
+                    { icon: "plane", title: "BVA \u2192 KUT", detail: "Wizz Air \u00b7 18h45\u201301h15+1 \u00b7 Direct", time: "4h30" },
+                    { icon: "layover-icon", title: "Nuit \u00e0 Kouta\u00efssi", detail: "Accueil par les mari\u00e9s !", time: "1 nuit" },
+                    { icon: "car", title: "Kouta\u00efssi \u2192 Tbilissi", detail: "Route avec visite de Kouta\u00efssi", time: "~3h" },
+                ],
+                retour: [
+                    { icon: "car", title: "Tbilissi \u2192 Kouta\u00efssi", detail: "Trajet en voiture", time: "~3h" },
+                    { icon: "plane", title: "KUT \u2192 BVA", detail: "Wizz Air \u00b7 15h05\u201318h10 \u00b7 Direct", time: "5h05" },
+                    { icon: "shuttle-icon", title: "Beauvais \u2192 Paris", detail: "Navette A\u00e9robus", time: "1h30" },
+                    { icon: "train", title: "Paris \u2192 Metz", detail: "TGV INOUI", time: "1h25" },
+                ],
+                timeline: [
+                    { label: "TGV", pct: 12, cls: "ground" },
+                    { label: "Navette", pct: 13, cls: "shuttle" },
+                    { label: "Vol", pct: 35, cls: "flight" },
+                    { label: "Nuit", pct: 18, cls: "welcome" },
+                    { label: "Route", pct: 22, cls: "ground" },
+                ],
+                details: { flyTime: "4h30", totalTime: "~24h (J+1)", stops: "0 escale avion", complexity: 4, airports: "BVA \u2192 KUT", co2: "197 kg" },
+                special: "Nini & Arnaud vous accueillent \u00e0 Kouta\u00efssi ! Nuit sur place, visite de la ville, puis route ensemble vers Tbilissi.",
+                pros: [
+                    "Le moins cher (~200 \u20ac tout compris)",
+                    "Vol direct BVA\u2013KUT sans escale",
+                    "Accueil personnel \u00e0 l'arriv\u00e9e",
+                    "D\u00e9couverte de Kouta\u00efssi en bonus",
+                ],
+                cons: [
+                    "Trajet multi-\u00e9tapes (TGV + navette + vol + route)",
+                    "Arriv\u00e9e \u00e0 01h15 locale, soit ~23h15 bio \u2014 une soir\u00e9e finalement",
+                    "Pr\u00e9voir ~3h30 de pr\u00e9-acheminement Metz\u2192BVA",
+                    "Kouta\u00efssi est \u00e0 3h de Tbilissi",
+                ],
+            },
+            {
+                id: "metz-paris-ory-tbs",
+                title: "Metz \u2192 Paris \u2192 Tbilissi (direct)",
+                subtitle: "TGV + Transavia \u00b7 11\u201322 avril",
+                priceFlight: 274, priceTrain: 30, priceTotal: 304, priceLabel: "total estim\u00e9 A/R",
+                dates: "11 avr. \u2192 22 avr.", tripDuration: "12 jours",
+                segments: [
+                    { icon: "train", title: "Metz \u2192 Paris Gare de l'Est", detail: "TGV INOUI \u00b7 Direct", time: "1h25" },
+                    { icon: "train", title: "M\u00e9tro/RER vers Orly", detail: "Transport en commun", time: "~45min" },
+                    { icon: "plane", title: "ORY \u2192 TBS", detail: "Transavia \u00b7 07h45\u201314h35 \u00b7 Direct", time: "4h50" },
+                ],
+                retour: [
+                    { icon: "plane", title: "TBS \u2192 ORY", detail: "Transavia \u00b7 18h45\u201322h00 \u00b7 Direct", time: "5h15" },
+                    { icon: "train", title: "Orly \u2192 Paris + Paris \u2192 Metz", detail: "M\u00e9tro + TGV", time: "~2h10" },
+                ],
+                timeline: [
+                    { label: "TGV", pct: 15, cls: "ground" },
+                    { label: "Transfert", pct: 8, cls: "shuttle" },
+                    { label: "Vol direct", pct: 77, cls: "flight" },
+                ],
+                details: { flyTime: "4h50", totalTime: "~7h porte \u00e0 porte", stops: "0 (direct)", complexity: 2, airports: "ORY \u2192 TBS", co2: "255 kg" },
+                pros: [
+                    "Vol direct Paris\u2013Tbilissi (le plus simple en vol)",
+                    "Horaires confortables (matin)",
+                    "Arriv\u00e9e \u00e0 14h35 \u00e0 Tbilissi",
+                ],
+                cons: [
+                    "Plus cher (~304 \u20ac tout inclus)",
+                    "D\u00e9part le 11/04 (t\u00f4t)",
+                    "Faut traverser Paris (Gare de l'Est \u2192 Orly)",
+                ],
+            },
+            {
+                id: "metz-lux-tbs",
+                recommended: true,
+                title: "Metz \u2192 Luxembourg \u2192 Tbilissi",
+                subtitle: "Train + Lufthansa/SWISS \u00b7 15\u201322 avril",
+                priceFlight: 243, priceTrain: 12, priceTotal: 255, priceLabel: "total estim\u00e9 A/R",
+                dates: "15 avr. \u2192 22 avr.", tripDuration: "8 jours",
+                segments: [
+                    { icon: "train", title: "Metz \u2192 Luxembourg", detail: "TER \u00b7 Direct, tr\u00e8s fr\u00e9quent", time: "~50min" },
+                    { icon: "plane", title: "LUX \u2192 Munich (MUC)", detail: "Lufthansa \u00b7 16h45\u201317h40", time: "~1h" },
+                    { icon: "layover-icon", title: "Escale Munich", detail: "A\u00e9roport Franz-Josef-Strauss", time: "4h10", tip: "Un des meilleurs a\u00e9roports d'Europe \u2014 brasserie Airbr\u00e4u (bi\u00e8res bavaroises brass\u00e9es sur place), jardin int\u00e9rieur, restaurants" },
+                    { icon: "plane", title: "MUC \u2192 TBS", detail: "Lufthansa \u00b7 22h00\u201303h55+1", time: "~4h" },
+                ],
+                retour: [
+                    { icon: "plane", title: "TBS \u2192 Zurich (ZRH)", detail: "06h00\u201308h30", time: "~4h30" },
+                    { icon: "layover-icon", title: "Escale Zurich", detail: "", time: "4h", tip: "A\u00e9roport tr\u00e8s agr\u00e9able \u2014 terrasse panoramique, chocolateries, boutiques suisses" },
+                    { icon: "plane", title: "ZRH \u2192 LUX", detail: "12h30\u2192\u2026", time: "~1h" },
+                    { icon: "train", title: "Luxembourg \u2192 Metz", detail: "TER", time: "~50min" },
+                ],
+                timeline: [
+                    { label: "Train", pct: 8, cls: "ground" },
+                    { label: "Vol 1", pct: 10, cls: "flight" },
+                    { label: "Munich", pct: 32, cls: "layover" },
+                    { label: "Vol 2", pct: 30, cls: "flight" },
+                ],
+                details: { flyTime: "~5h", totalTime: "~12h10", stops: "1 (Munich)", complexity: 3, airports: "LUX \u2192 MUC \u2192 TBS", co2: "284 kg" },
+                pros: [
+                    "Metz\u2013Luxembourg tr\u00e8s rapide (50 min de train)",
+                    "Dates parfaites (15\u201322 avril)",
+                    "Lufthansa \u2014 bonne compagnie, bagages inclus",
+                    "Escale \u00e0 Munich = bi\u00e8re bavaroise \u00e0 l'Airbr\u00e4u",
+                    "Prix correct (~255 \u20ac tout compris)",
+                ],
+                cons: [
+                    "Escale de 4h10 \u00e0 Munich (mais a\u00e9roport tr\u00e8s agr\u00e9able)",
+                    "Arriv\u00e9e \u00e0 03h55 locale, soit ~1h55 bio \u2014 comme un coucher tardif",
+                    "Retour avec escale \u00e0 Zurich (4h \u2014 chocolat & terrasse)",
+                ],
+            },
+            {
+                id: "metz-lux-tbs-oneways",
+                title: "Metz \u2192 Luxembourg \u2192 Tbilissi (allers simples)",
+                subtitle: "Train + SWISS/Edelweiss + Austrian/Luxair \u00b7 14\u201323 avril",
+                priceFlight: 318, priceTrain: 12, priceTotal: 330, priceLabel: "total estim\u00e9 (2 \u00d7 simples)",
+                dates: "14 avr. \u2192 23 avr.", tripDuration: "10 jours",
+                segments: [
+                    { icon: "train", title: "Metz \u2192 Luxembourg", detail: "TER \u00b7 Direct", time: "~50min" },
+                    { icon: "plane", title: "LUX \u2192 Zurich (ZRH)", detail: "SWISS \u00b7 19h25\u201320h20", time: "55min" },
+                    { icon: "layover-icon", title: "Escale Zurich", detail: "", time: "2h25", tip: "Caf\u00e9 et chocolat suisse dans un a\u00e9roport impeccable" },
+                    { icon: "plane", title: "ZRH \u2192 TBS", detail: "Edelweiss \u00b7 22h45\u201305h00+1 \u00b7 De nuit", time: "4h15" },
+                ],
+                retour: [
+                    { icon: "plane", title: "TBS \u2192 Vienne (VIE)", detail: "Austrian \u00b7 04h50\u201306h30 \u00b7 De nuit", time: "3h40" },
+                    { icon: "layover-icon", title: "Escale Vienne", detail: "", time: "3h10", tip: "Caf\u00e9 viennois et Apfelstrudel \u2014 l'a\u00e9roport de Vienne est tr\u00e8s agr\u00e9able" },
+                    { icon: "plane", title: "VIE \u2192 LUX", detail: "Luxair \u00b7 09h40\u201311h25", time: "1h45" },
+                    { icon: "train", title: "Luxembourg \u2192 Metz", detail: "TER", time: "~50min" },
+                ],
+                timeline: [
+                    { label: "Train", pct: 8, cls: "ground" },
+                    { label: "Vol", pct: 8, cls: "flight" },
+                    { label: "Zurich", pct: 18, cls: "layover" },
+                    { label: "Vol", pct: 30, cls: "flight" },
+                ],
+                details: { flyTime: "~5h10 (aller)", totalTime: "~11h (aller)", stops: "1 (Zurich aller, Vienne retour)", complexity: 3, airports: "LUX \u2192 ZRH \u2192 TBS / TBS \u2192 VIE \u2192 LUX", co2: "329 + 307 kg" },
+                pros: [
+                    "D\u00e9part le 14 \u2014 arriv\u00e9e la veille de la plupart",
+                    "Escales courtes et agr\u00e9ables (Zurich, Vienne)",
+                    "Retour le 23 \u2014 plus de temps sur place",
+                    "Escale \u00e0 Vienne au retour \u2014 caf\u00e9 viennois !",
+                ],
+                cons: [
+                    "Plus cher (~330 \u20ac car 2 allers simples)",
+                    "Arriv\u00e9e \u00e0 05h00 locale, soit ~3h bio \u2014 une nuit courte",
+                    "D\u00e9part tr\u00e8s t\u00f4t au retour (04h50)",
+                ],
+            },
+        ],
+        freeMode: {
+            outbounds: [
+                { id: "m-out-1", route: "Metz \u2192 Paris \u2192 BVA \u2192 KUT", date: "mer. 15 avril", detail: "TGV + navette + Wizz Air \u00b7 Direct KUT \u00b7 18h45\u219201h15+1", flyTime: "4h30", tags: ["direct","kut"], note: "Accueil \u00e0 KUT + visite + route vers Tbilissi", preTransport: "TGV 1h25 + navette 1h30", arrival: "01h15 (23h15 bio)" },
+                { id: "m-out-2", route: "Metz \u2192 Paris \u2192 ORY \u2192 TBS", date: "sam. 11 avril", detail: "TGV + m\u00e9tro + Transavia \u00b7 Direct TBS \u00b7 07h45\u219214h35", flyTime: "4h50", tags: ["direct"], preTransport: "TGV 1h25 + m\u00e9tro 45min", arrival: "14h35" },
+                { id: "m-out-3", route: "Metz \u2192 LUX \u2192 Munich \u2192 TBS", date: "mer. 15 avril", detail: "TER + Lufthansa via MUC (4h10 escale) \u00b7 22h00\u219203h55+1", flyTime: "~5h", tags: [], tip: "Escale Munich : bi\u00e8re \u00e0 l'Airbr\u00e4u, brasserie de l'a\u00e9roport", preTransport: "TER 50min", arrival: "03h55 (01h55 bio)" },
+                { id: "m-out-4", route: "Metz \u2192 LUX \u2192 Zurich \u2192 TBS", date: "mar. 14 avril", detail: "TER + SWISS/Edelweiss via ZRH (2h25 escale) \u00b7 22h45\u219205h00+1", flyTime: "~5h10", tags: ["night"], tip: "Escale Zurich : caf\u00e9 & chocolat suisse", preTransport: "TER 50min", arrival: "05h00 (03h00 bio)" },
+            ],
+            returns: [
+                { id: "m-ret-1", route: "KUT \u2192 BVA \u2192 Paris \u2192 Metz", date: "ven. 24 avril", detail: "Wizz Air Direct + navette + TGV \u00b7 15h05\u219218h10", flyTime: "5h05", tags: ["direct","kut"], note: "Implique retour Tbilissi\u2192KUT la veille (~3h)" },
+                { id: "m-ret-2", route: "TBS \u2192 ORY \u2192 Paris \u2192 Metz", date: "mer. 22 avril", detail: "Transavia Direct + m\u00e9tro + TGV \u00b7 18h45\u219222h00", flyTime: "5h15", tags: ["direct"] },
+                { id: "m-ret-3", route: "TBS \u2192 MUC \u2192 LUX \u2192 Metz", date: "mer. 22 avril", detail: "Lufthansa via Munich (3h45 escale) + TER", flyTime: "~5h35", tags: [], tip: "Escale Munich : Airbr\u00e4u & duty-free bavarois" },
+                { id: "m-ret-4", route: "TBS \u2192 VIE \u2192 LUX \u2192 Metz", date: "jeu. 23 avril", detail: "Austrian/Luxair via Vienne (3h10 escale) + TER", flyTime: "~5h25", tags: [], tip: "Caf\u00e9 viennois & Apfelstrudel \u00e0 l'a\u00e9roport de Vienne" },
+            ],
+        },
+    },
+
+    // =========================================
+    // GRENOBLE
+    // =========================================
+    grenoble: {
+        title: "Options depuis Grenoble",
+        subtitle: "Train vers Lyon ou Paris, puis vol vers la G\u00e9orgie.",
+        options: [
+            {
+                id: "grenoble-lyon-tbs-7j",
+                recommended: true,
+                title: "Grenoble \u2192 Lyon \u2192 Tbilissi (7 jours)",
+                subtitle: "Train + Lufthansa via Munich \u00b7 15\u201321 avril",
+                priceFlight: 211, priceTrain: 20, priceTotal: 231, priceLabel: "total estim\u00e9 A/R",
+                dates: "15 avr. \u2192 21 avr.", tripDuration: "7 jours",
+                segments: [
+                    { icon: "train", title: "Grenoble \u2192 Lyon Saint-Exup\u00e9ry", detail: "TER/Bus \u00b7 Direct", time: "~1h30" },
+                    { icon: "plane", title: "LYS \u2192 Munich (MUC)", detail: "Lufthansa \u00b7 17h50\u201319h10", time: "~1h20" },
+                    { icon: "layover-icon", title: "Escale Munich", detail: "A\u00e9roport Franz-Josef-Strauss", time: "2h50", tip: "Assez pour savourer une Wei\u00dfbier \u00e0 l'Airbr\u00e4u, la brasserie de l'a\u00e9roport" },
+                    { icon: "plane", title: "MUC \u2192 TBS", detail: "Lufthansa \u00b7 22h00\u201303h55+1", time: "~4h" },
+                ],
+                retour: [
+                    { icon: "plane", title: "TBS \u2192 Munich (MUC)", detail: "05h00\u201307h15", time: "~4h15" },
+                    { icon: "layover-icon", title: "Escale Munich", detail: "", time: "3h45", tip: "Petit-d\u00e9jeuner bavarois (Weisswurst, bretzel) \u00e0 l'a\u00e9roport" },
+                    { icon: "plane", title: "MUC \u2192 LYS", detail: "11h00\u201312h20", time: "~1h20" },
+                    { icon: "train", title: "Lyon \u2192 Grenoble", detail: "TER", time: "~1h30" },
+                ],
+                timeline: [
+                    { label: "Train", pct: 12, cls: "ground" },
+                    { label: "Vol 1", pct: 12, cls: "flight" },
+                    { label: "Munich", pct: 24, cls: "layover" },
+                    { label: "Vol 2", pct: 32, cls: "flight" },
+                ],
+                details: { flyTime: "~5h20", totalTime: "~11h40", stops: "1 (Munich)", complexity: 3, airports: "LYS \u2192 MUC \u2192 TBS", co2: "249 kg" },
+                pros: [
+                    "Bon prix (~231 \u20ac tout compris)",
+                    "Dates id\u00e9ales (arriv\u00e9e le 16, mariage le 18)",
+                    "Lufthansa \u2014 bagages inclus",
+                    "Grenoble\u2013Lyon tr\u00e8s accessible",
+                    "Escale Munich = bi\u00e8re \u00e0 l'Airbr\u00e4u !",
+                ],
+                cons: [
+                    "Escale \u00e0 Munich aller (2h50) et retour (3h45) \u2014 mais a\u00e9roport tr\u00e8s agr\u00e9able",
+                    "Arriv\u00e9e \u00e0 03h55 locale, soit ~1h55 bio \u2014 comme un coucher tardif",
+                    "Retour le 21 (d\u00e9part 05h00 \u2014 t\u00f4t mais court)",
+                ],
+            },
+            {
+                id: "grenoble-lyon-tbs-5j",
+                title: "Grenoble \u2192 Lyon \u2192 Tbilissi (5 jours)",
+                subtitle: "Train + Lufthansa via Munich \u00b7 16\u201321 avril",
+                priceFlight: 219, priceTrain: 20, priceTotal: 239, priceLabel: "total estim\u00e9 A/R",
+                dates: "16 avr. \u2192 21 avr.", tripDuration: "5 jours",
+                segments: [
+                    { icon: "train", title: "Grenoble \u2192 Lyon Saint-Exup\u00e9ry", detail: "TER/Bus \u00b7 Direct", time: "~1h30" },
+                    { icon: "plane", title: "LYS \u2192 Munich (MUC)", detail: "Lufthansa \u00b7 17h50\u201319h10", time: "~1h20" },
+                    { icon: "layover-icon", title: "Escale Munich", detail: "A\u00e9roport Franz-Josef-Strauss", time: "2h50", tip: "Wei\u00dfbier \u00e0 l'Airbr\u00e4u, la brasserie de l'a\u00e9roport" },
+                    { icon: "plane", title: "MUC \u2192 TBS", detail: "Lufthansa \u00b7 22h00\u201303h55+1", time: "~4h" },
+                ],
+                retour: [
+                    { icon: "plane", title: "TBS \u2192 Munich (MUC)", detail: "05h00\u201307h15", time: "~4h15" },
+                    { icon: "layover-icon", title: "Escale Munich", detail: "", time: "3h45", tip: "Petit-d\u00e9jeuner bavarois \u00e0 l'a\u00e9roport" },
+                    { icon: "plane", title: "MUC \u2192 LYS", detail: "11h00\u201312h20", time: "~1h20" },
+                    { icon: "train", title: "Lyon \u2192 Grenoble", detail: "TER", time: "~1h30" },
+                ],
+                timeline: [
+                    { label: "Train", pct: 12, cls: "ground" },
+                    { label: "Vol 1", pct: 12, cls: "flight" },
+                    { label: "Munich", pct: 24, cls: "layover" },
+                    { label: "Vol 2", pct: 32, cls: "flight" },
+                ],
+                details: { flyTime: "~5h20", totalTime: "~11h40", stops: "1 (Munich)", complexity: 3, airports: "LYS \u2192 MUC \u2192 TBS", co2: "231 kg" },
+                pros: [
+                    "Arrive la veille (17 avril) \u2014 timing serr\u00e9 mais suffisant",
+                    "Presque le m\u00eame prix que l'option 7 jours",
+                    "Moins de jours de cong\u00e9s n\u00e9cessaires",
+                ],
+                cons: [
+                    "Seulement 5 jours \u2014 arrive la veille du mariage",
+                    "8 \u20ac de plus que l'option 7 jours",
+                    "M\u00eame horaires de nuit \u2014 mais 03h55 locale = ~1h55 bio",
+                ],
+            },
+            {
+                id: "grenoble-paris-bva-kut",
+                title: "Grenoble \u2192 Paris \u2192 Beauvais \u2192 Kouta\u00efssi",
+                subtitle: "TGV + Navette + Wizz Air \u00b7 15\u201324 avril",
+                priceFlight: 152, priceTrain: 50, priceShuttle: 18, priceTotal: 220, priceLabel: "total estim\u00e9 A/R",
+                dates: "15 avr. \u2192 24 avr.", tripDuration: "10 jours",
+                segments: [
+                    { icon: "train", title: "Grenoble \u2192 Paris Gare de Lyon", detail: "TGV INOUI \u00b7 Direct", time: "~3h" },
+                    { icon: "shuttle-icon", title: "Paris \u2192 Beauvais (BVA)", detail: "Navette A\u00e9robus Porte Maillot", time: "1h30" },
+                    { icon: "plane", title: "BVA \u2192 KUT", detail: "Wizz Air \u00b7 18h45\u201301h15+1 \u00b7 Direct", time: "4h30" },
+                    { icon: "layover-icon", title: "Nuit \u00e0 Kouta\u00efssi", detail: "Accueil par les mari\u00e9s !", time: "1 nuit" },
+                    { icon: "car", title: "Kouta\u00efssi \u2192 Tbilissi", detail: "Route avec visite", time: "~3h" },
+                ],
+                retour: [
+                    { icon: "car", title: "Tbilissi \u2192 Kouta\u00efssi", detail: "", time: "~3h" },
+                    { icon: "plane", title: "KUT \u2192 BVA", detail: "Wizz Air \u00b7 Direct", time: "5h05" },
+                    { icon: "shuttle-icon", title: "Beauvais \u2192 Paris", detail: "Navette", time: "1h30" },
+                    { icon: "train", title: "Paris \u2192 Grenoble", detail: "TGV", time: "~3h" },
+                ],
+                timeline: [
+                    { label: "TGV", pct: 22, cls: "ground" },
+                    { label: "Navette", pct: 10, cls: "shuttle" },
+                    { label: "Vol", pct: 30, cls: "flight" },
+                    { label: "Nuit", pct: 15, cls: "welcome" },
+                    { label: "Route", pct: 23, cls: "ground" },
+                ],
+                details: { flyTime: "4h30", totalTime: "~27h (J+1)", stops: "0 escale avion", complexity: 5, airports: "BVA \u2192 KUT", co2: "197 kg" },
+                special: "Nini & Arnaud vous accueillent \u00e0 Kouta\u00efssi ! Nuit sur place, visite de la ville, puis route ensemble vers Tbilissi.",
+                pros: [
+                    "Vol pas cher (152 \u20ac le vol)",
+                    "Vol direct BVA\u2013KUT",
+                    "Accueil personnel + visite de Kouta\u00efssi",
+                ],
+                cons: [
+                    "Trajet multi-\u00e9tapes (Grenoble\u2192Paris\u2192BVA\u2192KUT\u2192Tbilissi)",
+                    "3h de TGV + 1h30 de navette avant le vol",
+                    "Le plus complexe de toutes les options",
+                    "Arriv\u00e9e \u00e0 01h15 locale (23h15 bio) \u2014 finalement raisonnable",
+                ],
+            },
+            {
+                id: "grenoble-paris-ory-tbs",
+                title: "Grenoble \u2192 Paris \u2192 Tbilissi (direct)",
+                subtitle: "TGV + Transavia \u00b7 11\u201322 avril",
+                priceFlight: 274, priceTrain: 50, priceTotal: 324, priceLabel: "total estim\u00e9 A/R",
+                dates: "11 avr. \u2192 22 avr.", tripDuration: "12 jours",
+                segments: [
+                    { icon: "train", title: "Grenoble \u2192 Paris Gare de Lyon", detail: "TGV INOUI \u00b7 Direct", time: "~3h" },
+                    { icon: "train", title: "M\u00e9tro/RER/OrlyVal vers Orly", detail: "Transport en commun", time: "~45min" },
+                    { icon: "plane", title: "ORY \u2192 TBS", detail: "Transavia \u00b7 07h45\u201314h35 \u00b7 Direct", time: "4h50" },
+                ],
+                retour: [
+                    { icon: "plane", title: "TBS \u2192 ORY", detail: "Transavia \u00b7 Direct", time: "5h15" },
+                    { icon: "train", title: "Paris \u2192 Grenoble", detail: "TGV", time: "~3h" },
+                ],
+                timeline: [
+                    { label: "TGV", pct: 28, cls: "ground" },
+                    { label: "Transfert", pct: 7, cls: "shuttle" },
+                    { label: "Vol direct", pct: 65, cls: "flight" },
+                ],
+                details: { flyTime: "4h50", totalTime: "~8h30 porte \u00e0 porte", stops: "0 (direct)", complexity: 2, airports: "ORY \u2192 TBS", co2: "255 kg" },
+                pros: [
+                    "Vol direct Orly\u2013Tbilissi",
+                    "Arriv\u00e9e en journ\u00e9e (14h35)",
+                    "Le trajet en vol le plus simple",
+                ],
+                cons: [
+                    "Le plus cher (~324 \u20ac)",
+                    "3h de TGV en amont",
+                    "D\u00e9part le 11 (t\u00f4t, 12 jours de voyage)",
+                ],
+            },
+        ],
+        freeMode: {
+            outbounds: [
+                { id: "g-out-1", route: "Grenoble \u2192 Lyon \u2192 MUC \u2192 TBS", date: "mer. 15 avril", detail: "TER + Lufthansa via Munich (2h50 escale)", flyTime: "~5h20", tags: [], tip: "Escale Munich : bi\u00e8re \u00e0 l'Airbr\u00e4u", preTransport: "TER ~1h30", arrival: "03h55 (01h55 bio)" },
+                { id: "g-out-2", route: "Grenoble \u2192 Lyon \u2192 MUC \u2192 TBS", date: "jeu. 16 avril", detail: "TER + Lufthansa via Munich (2h50 escale)", flyTime: "~5h20", tags: [], tip: "Escale Munich : bi\u00e8re \u00e0 l'Airbr\u00e4u", preTransport: "TER ~1h30", arrival: "03h55 (01h55 bio)" },
+                { id: "g-out-3", route: "Grenoble \u2192 Paris \u2192 BVA \u2192 KUT", date: "mer. 15 avril", detail: "TGV + navette + Wizz Air \u00b7 Direct KUT", flyTime: "4h30", tags: ["direct","kut"], note: "Accueil \u00e0 KUT + visite + route", preTransport: "TGV 3h + navette 1h30", arrival: "01h15 (23h15 bio)" },
+                { id: "g-out-4", route: "Grenoble \u2192 Paris \u2192 ORY \u2192 TBS", date: "sam. 11 avril", detail: "TGV + m\u00e9tro + Transavia Direct", flyTime: "4h50", tags: ["direct"], preTransport: "TGV 3h + m\u00e9tro 45min", arrival: "14h35" },
+            ],
+            returns: [
+                { id: "g-ret-1", route: "TBS \u2192 MUC \u2192 Lyon \u2192 Grenoble", date: "lun. 21 avril", detail: "Lufthansa via Munich (3h45 escale) + TER", flyTime: "~5h35", tags: [], tip: "Petit-d\u00e9j bavarois \u00e0 l'a\u00e9roport de Munich" },
+                { id: "g-ret-2", route: "KUT \u2192 BVA \u2192 Paris \u2192 Grenoble", date: "ven. 24 avril", detail: "Wizz Air Direct + navette + TGV", flyTime: "5h05", tags: ["direct","kut"], note: "Implique retour Tbilissi\u2192KUT la veille" },
+                { id: "g-ret-3", route: "TBS \u2192 ORY \u2192 Paris \u2192 Grenoble", date: "mer. 22 avril", detail: "Transavia Direct + m\u00e9tro + TGV", flyTime: "5h15", tags: ["direct"] },
+            ],
+        },
+    },
+
+    // =========================================
+    // BOIS-D'ARCY
+    // =========================================
+    boisdarcy: {
+        title: "Options depuis Bois-d'Arcy",
+        subtitle: "Proche de Paris \u2014 acc\u00e8s facile \u00e0 tous les a\u00e9roports parisiens.",
+        options: [
+            {
+                id: "bda-bva-kut",
+                title: "Bois-d'Arcy \u2192 Beauvais \u2192 Kouta\u00efssi",
+                subtitle: "Voiture/transport + Wizz Air \u00b7 15\u201324 avril",
+                priceFlight: 152, priceShuttle: 18, priceTotal: 170, priceLabel: "total estim\u00e9 A/R",
+                dates: "15 avr. \u2192 24 avr.", tripDuration: "10 jours",
+                segments: [
+                    { icon: "car", title: "Bois-d'Arcy \u2192 Porte Maillot", detail: "Voiture/RER \u00b7 ~40min", time: "~40min" },
+                    { icon: "shuttle-icon", title: "Porte Maillot \u2192 Beauvais (BVA)", detail: "Navette A\u00e9robus", time: "1h30" },
+                    { icon: "plane", title: "BVA \u2192 KUT", detail: "Wizz Air \u00b7 18h45\u201301h15+1 \u00b7 Direct", time: "4h30" },
+                    { icon: "layover-icon", title: "Nuit \u00e0 Kouta\u00efssi", detail: "Accueil par les mari\u00e9s !", time: "1 nuit" },
+                    { icon: "car", title: "Kouta\u00efssi \u2192 Tbilissi", detail: "Route avec visite de Kouta\u00efssi", time: "~3h" },
+                ],
+                retour: [
+                    { icon: "car", title: "Tbilissi \u2192 Kouta\u00efssi", detail: "", time: "~3h" },
+                    { icon: "plane", title: "KUT \u2192 BVA", detail: "Wizz Air \u00b7 Direct", time: "5h05" },
+                    { icon: "shuttle-icon", title: "Beauvais \u2192 Porte Maillot", detail: "Navette", time: "1h30" },
+                    { icon: "car", title: "Paris \u2192 Bois-d'Arcy", detail: "", time: "~40min" },
+                ],
+                timeline: [
+                    { label: "Transfert", pct: 8, cls: "ground" },
+                    { label: "Navette", pct: 14, cls: "shuttle" },
+                    { label: "Vol", pct: 38, cls: "flight" },
+                    { label: "Nuit", pct: 18, cls: "welcome" },
+                    { label: "Route", pct: 22, cls: "ground" },
+                ],
+                details: { flyTime: "4h30", totalTime: "~22h (J+1)", stops: "0 escale avion", complexity: 3, airports: "BVA \u2192 KUT", co2: "197 kg" },
+                special: "Nini & Arnaud vous accueillent \u00e0 Kouta\u00efssi ! Nuit sur place, visite de la ville, puis route ensemble vers Tbilissi.",
+                pros: [
+                    "Le moins cher (~170 \u20ac)",
+                    "Vol direct, pas d'escale",
+                    "Accueil \u00e0 l'arriv\u00e9e + visite de Kouta\u00efssi",
+                ],
+                cons: [
+                    "Beauvais est loin (~2h10 depuis Bois-d'Arcy)",
+                    "Arriv\u00e9e \u00e0 01h15 locale (23h15 bio) \u2014 pas si tard pour le corps",
+                    "Kouta\u00efssi \u00e0 3h de Tbilissi",
+                    "Retour le 24 seulement",
+                ],
+            },
+            {
+                id: "bda-ory-tbs-direct",
+                recommended: true,
+                title: "Bois-d'Arcy \u2192 Orly \u2192 Tbilissi (direct)",
+                subtitle: "Transavia \u00b7 11\u201322 avril",
+                priceFlight: 274, priceTotal: 274, priceLabel: "vol A/R",
+                dates: "11 avr. \u2192 22 avr.", tripDuration: "12 jours",
+                segments: [
+                    { icon: "car", title: "Bois-d'Arcy \u2192 Orly", detail: "Voiture \u00b7 ~30 min", time: "~30min" },
+                    { icon: "plane", title: "ORY \u2192 TBS", detail: "Transavia \u00b7 07h45\u201314h35 \u00b7 Direct", time: "4h50" },
+                ],
+                retour: [
+                    { icon: "plane", title: "TBS \u2192 ORY", detail: "Transavia \u00b7 18h45\u201322h00 \u00b7 Direct", time: "5h15" },
+                    { icon: "car", title: "Orly \u2192 Bois-d'Arcy", detail: "Voiture", time: "~30min" },
+                ],
+                timeline: [
+                    { label: "Transfert", pct: 8, cls: "ground" },
+                    { label: "Vol direct", pct: 92, cls: "flight" },
+                ],
+                details: { flyTime: "4h50", totalTime: "~5h20 porte \u00e0 porte", stops: "0 (direct)", complexity: 1, airports: "ORY \u2192 TBS", co2: "255 kg" },
+                pros: [
+                    "Le plus simple \u2014 vol direct !",
+                    "Orly est tr\u00e8s proche de Bois-d'Arcy (~30 min)",
+                    "Horaires parfaits (matin \u2192 apr\u00e8s-midi)",
+                    "Arriv\u00e9e directement \u00e0 Tbilissi",
+                ],
+                cons: [
+                    "274 \u20ac (plus cher)",
+                    "D\u00e9part le 11/04 \u2014 s\u00e9jour de 12 jours",
+                ],
+            },
+            {
+                id: "bda-ory-tbs-istanbul",
+                title: "Bois-d'Arcy \u2192 Orly \u2192 Tbilissi (via Istanbul)",
+                subtitle: "Pegasus + Transavia \u00b7 15\u201322 avril",
+                priceFlight: 256, priceTotal: 256, priceLabel: "vol A/R",
+                dates: "15 avr. \u2192 22 avr.", tripDuration: "8 jours",
+                segments: [
+                    { icon: "car", title: "Bois-d'Arcy \u2192 Orly", detail: "Voiture \u00b7 ~30 min", time: "~30min" },
+                    { icon: "plane", title: "ORY \u2192 Istanbul (SAW)", detail: "Pegasus \u00b7 07h30\u201321h45", time: "~4h" },
+                    { icon: "layover-icon", title: "Escale Istanbul", detail: "Sabiha G\u00f6k\u00e7en", time: "3h10", tip: "Kebab, baklava et \u00e7ay turc dans le terminal \u2014 d\u00e9paysement assur\u00e9" },
+                    { icon: "plane", title: "SAW \u2192 TBS", detail: "Pegasus \u00b7 00h55\u201304h05+1", time: "~2h10" },
+                ],
+                retour: [
+                    { icon: "plane", title: "TBS \u2192 ORY", detail: "Transavia \u00b7 18h45\u201322h00 \u00b7 Direct", time: "5h15" },
+                    { icon: "car", title: "Orly \u2192 Bois-d'Arcy", detail: "", time: "~30min" },
+                ],
+                timeline: [
+                    { label: "Transfert", pct: 5, cls: "ground" },
+                    { label: "Vol 1", pct: 32, cls: "flight" },
+                    { label: "Istanbul", pct: 25, cls: "layover" },
+                    { label: "Vol 2", pct: 18, cls: "flight" },
+                ],
+                details: { flyTime: "~6h10", totalTime: "~21h", stops: "1 (Istanbul)", complexity: 2, airports: "ORY \u2192 SAW \u2192 TBS", co2: "293 kg" },
+                pros: [
+                    "Dates id\u00e9ales (15\u201322 avril)",
+                    "Retour direct Transavia",
+                    "Orly proche de Bois-d'Arcy",
+                    "Escale \u00e0 Istanbul \u2014 avant-go\u00fbt d'Orient",
+                ],
+                cons: [
+                    "Arriv\u00e9e \u00e0 04h05 locale, soit ~2h bio \u2014 g\u00e9rable",
+                    "Vol de nuit sur le 2e tron\u00e7on",
+                ],
+            },
+            {
+                id: "bda-cdg-tbs-ankara",
+                title: "Bois-d'Arcy \u2192 CDG \u2192 Tbilissi (via Ankara)",
+                subtitle: "Turkish Airlines \u00b7 13\u201320 avril",
+                priceFlight: 297, priceTotal: 297, priceLabel: "vol A/R",
+                dates: "13 avr. \u2192 20 avr.", tripDuration: "8 jours",
+                segments: [
+                    { icon: "car", title: "Bois-d'Arcy \u2192 CDG", detail: "Voiture/Transport \u00b7 ~50 min", time: "~50min" },
+                    { icon: "plane", title: "CDG \u2192 Ankara (ESB)", detail: "Turkish Airlines \u00b7 17h40\u201322h25", time: "~3h45" },
+                    { icon: "layover-icon", title: "Escale Ankara", detail: "Esenboga", time: "1h40" },
+                    { icon: "plane", title: "ESB \u2192 TBS", detail: "00h05\u201302h45+1", time: "~1h40" },
+                ],
+                retour: [
+                    { icon: "plane", title: "TBS \u2192 Istanbul (SAW)", detail: "04h55\u2192\u2026", time: "~2h30" },
+                    { icon: "layover-icon", title: "Escale Istanbul", detail: "Sabiha G\u00f6k\u00e7en", time: "7h", tip: "7h = le temps de sortir d\u00e9couvrir Kad\u0131k\u00f6y, quartier vivant c\u00f4t\u00e9 asiatique d'Istanbul (\u00e0 ~30 min)" },
+                    { icon: "plane", title: "SAW \u2192 CDG", detail: "13h30\u201316h25", time: "~3h55" },
+                    { icon: "car", title: "CDG \u2192 Bois-d'Arcy", detail: "", time: "~50min" },
+                ],
+                timeline: [
+                    { label: "Transfert", pct: 7, cls: "ground" },
+                    { label: "Vol 1", pct: 28, cls: "flight" },
+                    { label: "Ankara", pct: 13, cls: "layover" },
+                    { label: "Vol 2", pct: 12, cls: "flight" },
+                ],
+                details: { flyTime: "~5h25", totalTime: "~10h", stops: "1 (Ankara)", complexity: 2, airports: "CDG \u2192 ESB \u2192 TBS", co2: "297 kg" },
+                pros: [
+                    "Turkish Airlines \u2014 bon service",
+                    "Escale courte \u00e0 l'aller (1h40)",
+                    "7h \u00e0 Istanbul au retour = mini-escapade possible",
+                ],
+                cons: [
+                    "Le plus cher (297 \u20ac)",
+                    "CDG plus loin de Bois-d'Arcy (~50 min)",
+                    "Arriv\u00e9e \u00e0 02h45 locale, soit ~0h45 bio \u2014 \u00e0 peine minuit pour le corps",
+                ],
+            },
+        ],
+        freeMode: {
+            outbounds: [
+                { id: "b-out-1", route: "BVA \u2192 Kouta\u00efssi", date: "mer. 15 avril", detail: "Wizz Air \u00b7 18h45\u219201h15+1 \u00b7 Direct", flyTime: "4h30", tags: ["direct","kut"], note: "Accueil \u00e0 KUT + visite + route vers Tbilissi", preTransport: "Transfert ~2h10 via Porte Maillot", arrival: "01h15 (23h15 bio)" },
+                { id: "b-out-2", route: "ORY \u2192 Tbilissi", date: "sam. 11 avril", detail: "Transavia \u00b7 07h45\u219214h35 \u00b7 Direct", flyTime: "4h50", tags: ["direct"], preTransport: "Voiture ~30min", arrival: "14h35" },
+                { id: "b-out-3", route: "ORY \u2192 Tbilissi via Istanbul", date: "mar. 15 avril", detail: "Pegasus via SAW (3h10 escale) \u00b7 07h30\u219204h05+1", flyTime: "~6h10", tags: ["night"], tip: "Escale SAW : kebab & \u00e7ay turc", preTransport: "Voiture ~30min", arrival: "04h05 (02h05 bio)" },
+                { id: "b-out-4", route: "CDG \u2192 Tbilissi via Ankara", date: "lun. 13 avril", detail: "Turkish via ESB (1h40 escale) \u00b7 17h40\u219202h45+1", flyTime: "~5h25", tags: ["night"], preTransport: "Voiture ~50min", arrival: "02h45 (00h45 bio)" },
+            ],
+            returns: [
+                { id: "b-ret-1", route: "Kouta\u00efssi \u2192 BVA", date: "ven. 24 avril", detail: "Wizz Air \u00b7 15h05\u219218h10 \u00b7 Direct", flyTime: "5h05", tags: ["direct","kut"], note: "Implique retour Tbilissi\u2192KUT la veille" },
+                { id: "b-ret-2", route: "Tbilissi \u2192 ORY", date: "mer. 22 avril", detail: "Transavia \u00b7 18h45\u219222h00 \u00b7 Direct", flyTime: "5h15", tags: ["direct"] },
+                { id: "b-ret-3", route: "Tbilissi \u2192 CDG via Istanbul", date: "lun. 20 avril", detail: "Turkish via SAW (7h escale) \u00b7 04h55\u219216h25", flyTime: "~6h25", tags: [], tip: "7h \u00e0 Istanbul = escapade Kad\u0131k\u00f6y possible" },
+            ],
+        },
+    },
+};
+
+// =============================================
+// STATE
+// =============================================
+let currentCity = null;
+let currentMode = 'packages';
+let freeSelection = { outbound: null, return: null };
+
+// =============================================
+// CITY SELECTION
+// =============================================
+function selectCity(city) {
+    currentCity = city;
+    freeSelection = { outbound: null, return: null };
+
+    document.querySelectorAll('.departure-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.city === city);
+    });
+
+    const data = flightData[city];
+    if (!data) return;
+
+    document.getElementById('results-title').textContent = data.title;
+    document.getElementById('results-subtitle').textContent = data.subtitle;
+
+    renderCurrentMode();
+
+    const results = document.getElementById('results');
+    results.classList.remove('hidden');
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// =============================================
+// MODE TOGGLE
+// =============================================
+function setMode(mode) {
+    currentMode = mode;
+    freeSelection = { outbound: null, return: null };
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.trim() === (mode === 'packages' ? 'Packages' : 'Mode libre'));
+    });
+    renderCurrentMode();
+}
+
+function renderCurrentMode() {
+    if (!currentCity) return;
+    const pkgContainer = document.getElementById('packages-container');
+    const libreContainer = document.getElementById('libre-container');
+
+    if (currentMode === 'packages') {
+        pkgContainer.classList.remove('hidden');
+        libreContainer.classList.add('hidden');
+        pkgContainer.innerHTML = '';
+        flightData[currentCity].options.forEach(opt => {
+            pkgContainer.appendChild(buildOptionCard(opt));
+        });
+    } else {
+        pkgContainer.classList.add('hidden');
+        libreContainer.classList.remove('hidden');
+        renderFreeMode();
+    }
+}
+
+// =============================================
+// BUILD OPTION CARD (Packages mode)
+// =============================================
+function buildOptionCard(opt) {
+    const card = document.createElement('div');
+    card.className = 'option-card' + (opt.recommended ? ' recommended' : '');
+
+    const complexityHtml = buildComplexity(opt.details.complexity);
+    const specialHtml = opt.special
+        ? `<div class="special-badge"><span class="badge-icon">&#x1F389;</span><span>${opt.special}</span></div>` : '';
+    const recommendedHtml = opt.recommended
+        ? `<div class="recommended-banner">&#x2705; Notre choix</div>` : '';
+
+    // Summary line: "8 jours · Vol direct" or "8 jours · 1 escale (Munich)"
+    const stopsRaw = opt.details.stops;
+    const summaryStops = stopsRaw.startsWith('0') ? 'Vol direct' : stopsRaw;
+    const summaryLine = `${opt.tripDuration} \u00b7 ${summaryStops}`;
+
+    const segHtml = opt.segments.map(s => buildSegmentRow(s)).join('');
+    const retHtml = opt.retour.map(s => buildSegmentRow(s)).join('');
+    const timelineHtml = opt.timeline.map(t =>
+        `<div class="timeline-seg ${t.cls}" style="flex:${t.pct}">${t.label}</div>`
+    ).join('');
+    const prosHtml = opt.pros.map(p => `<li>${p}</li>`).join('');
+    const consHtml = opt.cons.map(c => `<li>${c}</li>`).join('');
+
+    card.innerHTML = `
+        ${recommendedHtml}
+        <div class="option-header">
+            <div class="option-title">${opt.title}</div>
+            <div class="option-price">${opt.priceTotal} \u20ac<span class="price-label">${opt.priceLabel}</span></div>
+        </div>
+        <div class="option-subtitle">${opt.subtitle}</div>
+        <div class="option-summary">${summaryLine}</div>
+        ${specialHtml}
+        <div class="timeline-section">
+            <div class="timeline-label">Temps de trajet (aller) \u2014 proportionnel</div>
+            <div class="timeline">${timelineHtml}</div>
+            <div class="timeline-legend">
+                <div class="legend-item"><div class="legend-dot ground"></div>Sol</div>
+                <div class="legend-item"><div class="legend-dot flight"></div>Vol</div>
+                <div class="legend-item"><div class="legend-dot layover"></div>Escale</div>
+                <div class="legend-item"><div class="legend-dot shuttle"></div>Navette</div>
+                <div class="legend-item"><div class="legend-dot welcome"></div>Accueil KUT</div>
+            </div>
+        </div>
+        <div class="details-grid">
+            <div class="detail-cell"><div class="label">Dates</div><div class="value">${opt.dates}</div><div class="sub">${opt.tripDuration}</div></div>
+            <div class="detail-cell"><div class="label">Trajet total</div><div class="value">${opt.details.totalTime}</div></div>
+            <div class="detail-cell"><div class="label">Escales</div><div class="value">${opt.details.stops}</div></div>
+            <div class="detail-cell"><div class="label">Prix vol seul</div><div class="value">${opt.priceFlight} \u20ac</div></div>
+            <div class="detail-cell"><div class="label">Temps de vol</div><div class="value">${opt.details.flyTime}</div></div>
+            <div class="detail-cell"><div class="label">Complexit\u00e9</div><div class="value">${complexityHtml}</div></div>
+            <div class="detail-cell"><div class="label">A\u00e9roports</div><div class="value" style="font-size:13px">${opt.details.airports}</div></div>
+            <div class="detail-cell"><div class="label">CO\u2082</div><div class="value">${opt.details.co2}</div></div>
+        </div>
+        <div class="segment-section-label">Aller</div>
+        <div class="segments">${segHtml}</div>
+        <div class="segment-section-label">Retour</div>
+        <div class="segments">${retHtml}</div>
+        <div class="proscons">
+            <div class="pros"><h4>Avantages</h4><ul>${prosHtml}</ul></div>
+            <div class="cons"><h4>Inconv\u00e9nients</h4><ul>${consHtml}</ul></div>
+        </div>
+    `;
+    return card;
+}
+
+// =============================================
+// BUILD SEGMENT ROW
+// =============================================
+function buildSegmentRow(seg) {
+    const icons = {
+        train: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="14" rx="2"/><line x1="4" y1="11" x2="20" y2="11"/><line x1="12" y1="3" x2="12" y2="11"/><line x1="8" y1="21" x2="10" y2="17"/><line x1="16" y1="21" x2="14" y2="17"/><circle cx="8" cy="15" r="1" fill="currentColor"/><circle cx="16" cy="15" r="1" fill="currentColor"/></svg>`,
+        plane: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>`,
+        car: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14M5 17a2 2 0 01-2-2V9a2 2 0 012-2h1l2-3h8l2 3h1a2 2 0 012 2v6a2 2 0 01-2 2M5 17v1a1 1 0 001 1h1a1 1 0 001-1v-1m10 0v1a1 1 0 001 1h1a1 1 0 001-1v-1"/><circle cx="7.5" cy="14" r="1.5"/><circle cx="16.5" cy="14" r="1.5"/></svg>`,
+        "shuttle-icon": `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M3 12h18"/></svg>`,
+        "layover-icon": `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>`,
+    };
+
+    const tipHtml = seg.tip ? `<div class="seg-tip">${seg.tip}</div>` : '';
+
+    return `
+        <div class="segment-row">
+            <div class="segment-icon ${seg.icon}">${icons[seg.icon] || ''}</div>
+            <div class="segment-info">
+                <div class="seg-title">${seg.title}</div>
+                <div class="seg-detail">${seg.detail}</div>
+                ${tipHtml}
+            </div>
+            <div class="segment-time">${seg.time}</div>
+        </div>
+    `;
+}
+
+// =============================================
+// FREE MODE
+// =============================================
+function renderFreeMode() {
+    const data = flightData[currentCity];
+    if (!data || !data.freeMode) return;
+
+    const container = document.getElementById('libre-container');
+    const fm = data.freeMode;
+
+    let html = `<div class="free-mode-container">
+        <div class="free-warning">
+            <span class="warn-icon">&#x26A0;&#xFE0F;</span>
+            <div>
+                <strong>Mode libre</strong> \u2014 Combinez n'importe quel aller avec n'importe quel retour.
+                Les prix affich\u00e9s dans les packages sont des tarifs A/R group\u00e9s.
+                <strong>R\u00e9server aller et retour s\u00e9par\u00e9ment co\u00fbte g\u00e9n\u00e9ralement plus cher.</strong>
+                V\u00e9rifiez les tarifs exacts sur Google Flights ou Kiwi.com.
+            </div>
+        </div>
+        <div class="free-columns">
+            <div class="free-column">
+                <h3>Aller \u2192 G\u00e9orgie</h3>
+                ${fm.outbounds.map(leg => buildFreeLeg(leg, 'outbound')).join('')}
+            </div>
+            <div class="free-column">
+                <h3>Retour \u2192 France</h3>
+                ${fm.returns.map(leg => buildFreeLeg(leg, 'return')).join('')}
+            </div>
+        </div>
+        <div id="free-summary-area"></div>
+    </div>`;
+
+    container.innerHTML = html;
+}
+
+function buildFreeLeg(leg, direction) {
+    const isSelected = (direction === 'outbound' && freeSelection.outbound === leg.id) ||
+                       (direction === 'return' && freeSelection.return === leg.id);
+
+    const tagsHtml = (leg.tags || []).map(t => {
+        const cls = t === 'direct' ? 'direct' : t === 'night' ? 'night' : t === 'kut' ? 'kut' : '';
+        const label = t === 'direct' ? 'Direct' : t === 'night' ? 'Vol de nuit' : t === 'kut' ? 'Via Kouta\u00efssi' : t;
+        return `<span class="leg-tag ${cls}">${label}</span>`;
+    }).join('');
+
+    const noteHtml = leg.note ? `<div class="leg-detail" style="margin-top:4px; color: var(--green);">${leg.note}</div>` : '';
+    const tipHtml = leg.tip ? `<div class="leg-tip">${leg.tip}</div>` : '';
+    const preHtml = leg.preTransport ? `<div class="leg-detail">Pr\u00e9-acheminement : ${leg.preTransport}</div>` : '';
+    const arrHtml = leg.arrival ? `<div class="leg-detail">Arriv\u00e9e : ${leg.arrival}</div>` : '';
+
+    return `
+        <div class="free-leg ${isSelected ? 'selected' : ''}" onclick="selectFreeLeg('${direction}', '${leg.id}')">
+            <div class="leg-route">${leg.route}</div>
+            <div class="leg-date">${leg.date}</div>
+            <div class="leg-detail">${leg.detail}</div>
+            ${preHtml}
+            ${arrHtml}
+            <div class="leg-detail">Temps de vol : ${leg.flyTime}</div>
+            ${noteHtml}
+            ${tipHtml}
+            <div class="leg-tags">${tagsHtml}</div>
+        </div>
+    `;
+}
+
+function selectFreeLeg(direction, legId) {
+    if (direction === 'outbound') {
+        freeSelection.outbound = freeSelection.outbound === legId ? null : legId;
+    } else {
+        freeSelection.return = freeSelection.return === legId ? null : legId;
+    }
+    renderFreeMode();
+    updateFreeSummary();
+}
+
+function updateFreeSummary() {
+    const area = document.getElementById('free-summary-area');
+    if (!area) return;
+
+    if (!freeSelection.outbound || !freeSelection.return) {
+        area.innerHTML = '';
+        return;
+    }
+
+    const data = flightData[currentCity].freeMode;
+    const outLeg = data.outbounds.find(l => l.id === freeSelection.outbound);
+    const retLeg = data.returns.find(l => l.id === freeSelection.return);
+    if (!outLeg || !retLeg) return;
+
+    // Check compatibility warning (KUT out + TBS return or vice versa)
+    let compatNote = '';
+    const outIsKut = (outLeg.tags || []).includes('kut');
+    const retIsKut = (retLeg.tags || []).includes('kut');
+    if (outIsKut && !retIsKut) {
+        compatNote = `<div style="margin-top:12px; padding:10px 14px; background:rgba(0,113,227,0.06); border-radius:6px; font-size:13px; color:var(--text-secondary);">
+            Vous arrivez \u00e0 Kouta\u00efssi mais repartez de Tbilissi \u2014 pas de souci, le trajet KUT\u2192TBS est inclus dans l'accueil.</div>`;
+    }
+    if (!outIsKut && retIsKut) {
+        compatNote = `<div style="margin-top:12px; padding:10px 14px; background:rgba(255,149,0,0.08); border-radius:6px; font-size:13px; color:var(--text-secondary);">
+            Vous arrivez \u00e0 Tbilissi mais repartez de Kouta\u00efssi \u2014 pr\u00e9voyez le trajet retour TBS\u2192KUT (~3h de route) la veille du vol.</div>`;
+    }
+
+    area.innerHTML = `
+        <div class="free-summary">
+            <h3>Votre combinaison</h3>
+            <div class="free-summary-grid">
+                <div class="free-summary-leg">
+                    <div class="fsl-label">Aller</div>
+                    <div class="fsl-route">${outLeg.route}</div>
+                    <div class="fsl-date">${outLeg.date}</div>
+                    <div class="fsl-info">${outLeg.detail}</div>
+                </div>
+                <div class="free-summary-leg">
+                    <div class="fsl-label">Retour</div>
+                    <div class="fsl-route">${retLeg.route}</div>
+                    <div class="fsl-date">${retLeg.date}</div>
+                    <div class="fsl-info">${retLeg.detail}</div>
+                </div>
+            </div>
+            ${compatNote}
+            <div class="free-summary-note">
+                Les prix aller simple sont g\u00e9n\u00e9ralement <strong>plus \u00e9lev\u00e9s</strong> que la moiti\u00e9 d'un A/R. Pour cette combinaison,
+                recherchez les tarifs exacts sur <strong>Google Flights</strong>, <strong>Kiwi.com</strong> ou <strong>Skyscanner</strong> en r\u00e9servant chaque trajet s\u00e9par\u00e9ment.
+            </div>
+        </div>
+    `;
+}
+
+// =============================================
+// HELPERS
+// =============================================
+function buildComplexity(level) {
+    if (level <= 2) return `<span class="complexity-label low">Simple</span>`;
+    if (level <= 3) return `<span class="complexity-label med">Moyen</span>`;
+    return `<span class="complexity-label high">Complexe</span>`;
+}
+
+</script>
+
+</body>
+</html>
